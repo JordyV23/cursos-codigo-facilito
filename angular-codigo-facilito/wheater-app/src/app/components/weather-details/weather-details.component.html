@@ -1,1 +1,181 @@
-<p>weather-details works!</p>
+<div class="min-h-screen" [class]="'bg-gradient-to-br ' + getBackgroundGradient()">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="flex items-center justify-center min-h-screen">
+    <div class="text-center">
+      <mat-spinner diameter="60" class="mx-auto mb-4"></mat-spinner>
+      <p class="text-white text-xl">Cargando pronóstico detallado...</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !isLoading" class="flex items-center justify-center min-h-screen">
+    <div class="text-center glass-card p-8 max-w-md">
+      <mat-icon class="text-red-400 text-6xl mb-4">error_outline</mat-icon>
+      <h2 class="text-white text-xl mb-4">Error</h2>
+      <p class="text-white/80 mb-6">{{ error }}</p>
+      <button mat-raised-button color="primary" (click)="goBack()">
+        Volver al inicio
+      </button>
+    </div>
+  </div>
+
+  <!-- Weather Details -->
+  <div *ngIf="currentWeather && forecast && !isLoading" class="animate-fade-in">
+    <!-- Header with back button -->
+    <div class="sticky top-0 z-50 bg-black/20 backdrop-blur-lg border-b border-white/20">
+      <div class="container mx-auto px-4 py-4">
+        <button
+          mat-icon-button
+          (click)="goBack()"
+          class="text-white hover:bg-white/20 transition-colors"
+        >
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+      <!-- Current Weather Hero Section -->
+      <div class="glass-card p-8 mb-8 text-center">
+        <h1 class="text-4xl font-bold text-white mb-2">{{ currentWeather.name }}</h1>
+        <p class="text-white/80 text-lg mb-6">{{ currentWeather.sys.country }}</p>
+
+        <div class="flex items-center justify-center mb-6">
+          <img
+            [src]="getWeatherIcon(currentWeather.weather[0].icon)"
+            [alt]="currentWeather.weather[0].description"
+            class="w-24 h-24 mr-4"
+          >
+          <div class="text-left">
+            <div class="text-6xl font-bold text-white mb-2">
+              {{ currentWeather.main.temp | number:'1.0-0' }}°C
+            </div>
+            <p class="text-white/90 text-xl capitalize">
+              {{ currentWeather.weather[0].description }}
+            </p>
+            <p class="text-white/70">
+              Sensación: {{ currentWeather.main.feels_like | number:'1.0-0' }}°C
+            </p>
+          </div>
+        </div>
+
+        <!-- Min/Max -->
+        <div class="flex justify-center space-x-8 text-white">
+          <div class="text-center">
+            <p class="text-white/70 text-sm">Mínima</p>
+            <p class="text-2xl font-bold">{{ currentWeather.main.temp_min | number:'1.0-0' }}°</p>
+          </div>
+          <div class="text-center">
+            <p class="text-white/70 text-sm">Máxima</p>
+            <p class="text-2xl font-bold">{{ currentWeather.main.temp_max | number:'1.0-0' }}°</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Conditions Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <!-- Humidity -->
+        <div class="glass-card p-6 text-center">
+          <mat-icon class="text-blue-300 text-3xl mb-2">water_drop</mat-icon>
+          <p class="text-white/80 text-sm mb-1">Humedad</p>
+          <p class="text-white text-2xl font-bold">{{ currentWeather.main.humidity }}%</p>
+        </div>
+
+        <!-- Wind -->
+        <div class="glass-card p-6 text-center">
+          <mat-icon class="text-green-300 text-3xl mb-2">air</mat-icon>
+          <p class="text-white/80 text-sm mb-1">Viento</p>
+          <p class="text-white text-lg font-bold">{{ currentWeather.wind.speed | number:'1.0-1' }} m/s</p>
+          <p class="text-white/70 text-xs">{{ getWindDirection(currentWeather.wind.deg) }}</p>
+        </div>
+
+        <!-- Pressure -->
+        <div class="glass-card p-6 text-center">
+          <mat-icon class="text-purple-300 text-3xl mb-2">compress</mat-icon>
+          <p class="text-white/80 text-sm mb-1">Presión</p>
+          <p class="text-white text-lg font-bold">{{ currentWeather.main.pressure }}</p>
+          <p class="text-white/70 text-xs">{{ getPressureText(currentWeather.main.pressure) }}</p>
+        </div>
+
+        <!-- Visibility -->
+        <div class="glass-card p-6 text-center">
+          <mat-icon class="text-yellow-300 text-3xl mb-2">visibility</mat-icon>
+          <p class="text-white/80 text-sm mb-1">Visibilidad</p>
+          <p class="text-white text-lg font-bold">{{ (currentWeather.visibility / 1000) | number:'1.0-1' }}</p>
+          <p class="text-white/70 text-xs">km</p>
+        </div>
+      </div>
+
+      <!-- Sun Times -->
+      <div class="glass-card p-6 mb-8">
+        <h3 class="text-white text-xl font-bold mb-4 flex items-center">
+          <mat-icon class="mr-2 text-yellow-400">wb_sunny</mat-icon>
+          Sol
+        </h3>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="text-center">
+            <p class="text-white/80 text-sm mb-1">Amanecer</p>
+            <p class="text-white text-xl font-bold">{{ getTime(currentWeather.sys.sunrise) }}</p>
+          </div>
+          <div class="text-center">
+            <p class="text-white/80 text-sm mb-1">Atardecer</p>
+            <p class="text-white text-xl font-bold">{{ getTime(currentWeather.sys.sunset) }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Day Forecast -->
+      <div class="glass-card p-6">
+        <h3 class="text-white text-xl font-bold mb-6 flex items-center">
+          <mat-icon class="mr-2 text-blue-400">calendar_today</mat-icon>
+          Pronóstico de 5 días
+        </h3>
+
+        <div class="space-y-4">
+          <div
+            *ngFor="let day of groupForecastByDay()"
+            class="bg-white/10 rounded-lg p-4 backdrop-blur-sm"
+          >
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <p class="text-white font-semibold">{{ getDayName(day.date.getTime() / 1000) }}</p>
+                <p class="text-white/70 text-sm">{{ getDate(day.date.getTime() / 1000) }}</p>
+              </div>
+              <div class="flex items-center">
+                <img
+                  [src]="getWeatherIcon(day.items[0].weather[0].icon)"
+                  [alt]="day.items[0].weather[0].description"
+                  class="w-12 h-12 mr-3"
+                >
+                <div class="text-right">
+                  <p class="text-white text-lg font-bold">
+                    {{ day.items[0].main.temp | number:'1.0-0' }}°C
+                  </p>
+                  <p class="text-white/70 text-sm capitalize">
+                    {{ day.items[0].weather[0].description }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hourly breakdown for the day -->
+            <div class="grid grid-cols-4 gap-2 mt-3">
+              <div
+                *ngFor="let item of day.items.slice(0, 4)"
+                class="text-center bg-white/5 rounded p-2"
+              >
+                <p class="text-white/70 text-xs mb-1">{{ getTime(item.dt) }}</p>
+                <img
+                  [src]="getWeatherIcon(item.weather[0].icon)"
+                  [alt]="item.weather[0].description"
+                  class="w-8 h-8 mx-auto mb-1"
+                >
+                <p class="text-white text-sm font-semibold">{{ item.main.temp | number:'1.0-0' }}°</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

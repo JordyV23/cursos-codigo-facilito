@@ -1,0 +1,20 @@
+.container {
+  max-width: 1400px;
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+/* Staggered animation for cards */
+.animate-slide-up:nth-child(1) { animation-delay: 100ms; }
+.animate-slide-up:nth-child(2) { animation-delay: 200ms; }
+.animate-slide-up:nth-child(3) { animation-delay: 300ms; }
+.animate-slide-up:nth-child(4) { animation-delay: 400ms; }

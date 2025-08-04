@@ -1,1 +1,124 @@
-<p>weather-card works!</p>
+<div
+  class="weather-card animate-slide-up group relative overflow-hidden"
+  (click)="onCardClick()"
+  [class]="'bg-gradient-to-br ' + getBackgroundGradient()"
+>
+  <!-- Loading State -->
+  <div *ngIf="cityWeather.loading" class="flex items-center justify-center h-48">
+    <mat-spinner diameter="40" class="text-white"></mat-spinner>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="cityWeather.error && !cityWeather.loading" class="text-center p-4">
+    <mat-icon class="text-red-400 text-4xl mb-2">error_outline</mat-icon>
+    <p class="text-white">{{ cityWeather.error }}</p>
+  </div>
+
+  <!-- Weather Data -->
+  <div *ngIf="cityWeather.weather && !cityWeather.loading" class="relative z-10">
+    <!-- Header -->
+    <div class="flex justify-between items-start mb-4">
+      <div>
+        <h3 class="text-xl font-bold text-white">{{ cityWeather.name }}</h3>
+        <p class="text-white/80 text-sm">{{ cityWeather.province }}</p>
+      </div>
+      <div class="text-right">
+        <img
+          [src]="getWeatherIcon(cityWeather.weather.weather[0].icon)"
+          [alt]="cityWeather.weather.weather[0].description"
+          class="w-16 h-16 group-hover:scale-110 transition-transform duration-300"
+        >
+      </div>
+    </div>
+
+    <!-- Temperature -->
+    <div class="mb-4">
+      <div class="flex items-baseline">
+        <span
+          class="text-4xl font-bold mr-2"
+          [class]="getTemperatureColor(cityWeather.weather.main.temp)"
+        >
+          {{ cityWeather.weather.main.temp | number:'1.0-0' }}°
+        </span>
+        <span class="text-white/80 text-lg">C</span>
+      </div>
+      <p class="text-white/90 capitalize text-sm mt-1">
+        {{ cityWeather.weather.weather[0].description }}
+      </p>
+      <p class="text-white/70 text-xs">
+        Sensación: {{ cityWeather.weather.main.feels_like | number:'1.0-0' }}°C
+      </p>
+    </div>
+
+    <!-- Weather Details Grid -->
+    <div class="grid grid-cols-2 gap-3 text-xs">
+      <!-- Humidity -->
+      <div class="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+        <div class="flex items-center mb-1">
+          <mat-icon class="text-white/80 text-sm mr-1">water_drop</mat-icon>
+          <span class="text-white/80">Humedad</span>
+        </div>
+        <p class="font-semibold" [class]="getHumidityColor(cityWeather.weather.main.humidity)">
+          {{ cityWeather.weather.main.humidity }}%
+        </p>
+      </div>
+
+      <!-- Wind -->
+      <div class="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+        <div class="flex items-center mb-1">
+          <mat-icon class="text-white/80 text-sm mr-1">air</mat-icon>
+          <span class="text-white/80">Viento</span>
+        </div>
+        <p class="font-semibold text-white">
+          {{ cityWeather.weather.wind.speed | number:'1.0-1' }} m/s
+        </p>
+        <p class="text-white/70 text-xs">
+          {{ getWindSpeedText(cityWeather.weather.wind.speed) }}
+        </p>
+      </div>
+
+      <!-- Pressure -->
+      <div class="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+        <div class="flex items-center mb-1">
+          <mat-icon class="text-white/80 text-sm mr-1">compress</mat-icon>
+          <span class="text-white/80">Presión</span>
+        </div>
+        <p class="font-semibold text-white">
+          {{ cityWeather.weather.main.pressure }} hPa
+        </p>
+      </div>
+
+      <!-- Visibility -->
+      <div class="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+        <div class="flex items-center mb-1">
+          <mat-icon class="text-white/80 text-sm mr-1">visibility</mat-icon>
+          <span class="text-white/80">Visibilidad</span>
+        </div>
+        <p class="font-semibold text-white">
+          {{ (cityWeather.weather.visibility / 1000) | number:'1.0-1' }} km
+        </p>
+      </div>
+    </div>
+
+    <!-- Min/Max Temperature -->
+    <div class="mt-4 flex justify-between items-center">
+      <div class="text-white/80 text-sm">
+        <span class="block">Mín: {{ cityWeather.weather.main.temp_min | number:'1.0-0' }}°</span>
+        <span class="block">Máx: {{ cityWeather.weather.main.temp_max | number:'1.0-0' }}°</span>
+      </div>
+      <div class="text-white/60 text-xs text-right">
+        <div>☀️ {{ formatTime(cityWeather.weather.sys.sunrise) }}</div>
+        <div>🌙 {{ formatTime(cityWeather.weather.sys.sunset) }}</div>
+      </div>
+    </div>
+
+    <!-- Click Indicator -->
+    <div class="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+      <mat-icon class="text-white/60 text-lg">arrow_forward</mat-icon>
+    </div>
+  </div>
+
+  <!-- Background Pattern -->
+  <div class="absolute inset-0 opacity-10">
+    <div class="absolute top-4 right-4 w-32 h-32 rounded-full bg-white/20"></div>
+    <div class="absolute bottom-4 left-4 w-24 h-24 rounded-full bg-white/10"></div>

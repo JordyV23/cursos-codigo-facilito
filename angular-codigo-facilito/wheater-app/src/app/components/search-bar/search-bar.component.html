@@ -1,1 +1,21 @@
-<p>search-bar works!</p>
+<div class="w-full max-w-md mx-auto mb-8 animate-fade-in">
+  <mat-form-field class="w-full" appearance="outline">
+    <mat-label>Buscar ciudad en Costa Rica</mat-label>
+    <input
+      matInput
+      [formControl]="searchControl"
+      placeholder="Ej: San José, Cartago..."
+      class="text-white placeholder-white/70"
+    >
+    <mat-icon matPrefix class="text-white/80 mr-2">search</mat-icon>
+    <button
+      mat-icon-button
+      matSuffix
+      *ngIf="searchControl.value"
+      (click)="onClear()"
+      class="text-white/80"
+    >
+      <mat-icon>clear</mat-icon>
+    </button>
+  </mat-form-field>
+</div>

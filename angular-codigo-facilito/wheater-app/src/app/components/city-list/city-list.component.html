@@ -1,0 +1,87 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-400 via-purple-500 to-pink-500">
+  <!-- Header -->
+  <div class="sticky top-0 z-50 bg-white/10 backdrop-blur-lg border-b border-white/20">
+    <div class="container mx-auto px-4 py-6">
+      <div class="text-center mb-6">
+        <h1 class="text-4xl font-bold text-white mb-2 animate-fade-in">
+          🌤️ Clima Costa Rica
+        </h1>
+        <p class="text-white/80 animate-fade-in">
+          Pronóstico del tiempo en tiempo real
+        </p>
+      </div>
+
+      <!-- Search Bar -->
+      <app-search-bar
+        (searchQuery)="onSearch($event)"
+        (clearSearch)="onClearSearch()"
+      ></app-search-bar>
+
+      <!-- Refresh Button -->
+      <div class="text-center">
+        <button
+          mat-fab
+          color="primary"
+          (click)="refreshData()"
+          class="glass-card hover:scale-105 transition-transform"
+          title="Actualizar datos"
+        >
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cities Grid -->
+  <div class="container mx-auto px-4 py-8">
+    <!-- Loading First Page -->
+    <div *ngIf="filteredCities.length === 0 && isLoading" class="text-center py-12">
+      <mat-spinner diameter="60" class="mx-auto mb-4"></mat-spinner>
+      <p class="text-white text-lg">Cargando datos del clima...</p>
+    </div>
+
+    <!-- No Results -->
+    <div *ngIf="filteredCities.length === 0 && !isLoading && isSearching"
+         class="text-center py-12 animate-fade-in">
+      <mat-icon class="text-white text-6xl mb-4">search_off</mat-icon>
+      <p class="text-white text-xl mb-2">No se encontraron ciudades</p>
+      <p class="text-white/80">Intenta con otro término de búsqueda</p>
+    </div>
+
+    <!-- Cities Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <app-weather-card
+        *ngFor="let city of filteredCities; trackBy: trackByCity"
+        [cityWeather]="city"
+        (cardClick)="onCardClick($event)"
+        class="animate-slide-up"
+
+      ></app-weather-card>
+    </div>
+
+    <!-- Load More Indicator -->
+    <div *ngIf="isLoading && filteredCities.length > 0"
+         class="text-center py-8 animate-fade-in">
+      <mat-spinner diameter="40" class="mx-auto mb-4"></mat-spinner>
+      <p class="text-white">Cargando más ciudades...</p>
+    </div>
+
+    <!-- End of Data -->
+    <div *ngIf="!hasMoreData && filteredCities.length > 0 && !isSearching"
+         class="text-center py-8 animate-fade-in">
+      <mat-icon class="text-white/60 text-4xl mb-2">check_circle</mat-icon>
+      <p class="text-white/80">Has visto todas las ciudades disponibles</p>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button
+      *ngIf="filteredCities.length > 6"
+      mat-fab
+      color="accent"
+      class="fixed bottom-6 right-6 z-40 glass-card hover:scale-105 transition-transform"
+      (click)="scrollToTop()"
+    >
+      <mat-icon>keyboard_arrow_up</mat-icon>
+    </button>
+  </div>
+</div>
